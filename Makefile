@@ -96,6 +96,8 @@ SRCS	= src/add_edge.c \
 	src/zero_tot.c
 OBJS	= $(SRCS:src/%.c=obj/%.o)
 HEADER	= include/agents.h
+IN		?= tests/ex1.in
+OUT		?= output.txt
 
 all: $(NAME)
 
@@ -111,12 +113,26 @@ single: main.cpp
 main.cpp: $(SRCS) $(HEADER)
 	cat $(HEADER) $(SRCS) | grep -v '#include "agents.h"' > main.cpp
 
+run: $(NAME)
+	@test -f $(IN) || { echo "Erro: ficheiro de entrada '$(IN)' nao existe"; exit 1; }
+	./$(NAME) < $(IN) > $(OUT)
+	@echo "Entrada: $(IN)"
+	@echo "Saida gravada em: $(OUT)"
+	@cat $(OUT)
+
+test: $(NAME)
+	@for n in ex1 ex2; do \
+		./$(NAME) < tests/$$n.in > tests/$$n.res; \
+		echo "$$n -> $$(cat tests/$$n.res)   (esperado: $$(cat tests/$$n.out))"; \
+	done
+	@rm -f tests/*.res
+
 clean:
 	rm -rf obj
 
 fclean: clean
-	rm -f $(NAME) main.cpp
+	rm -f $(NAME) main.cpp output.txt
 
 re: fclean all
 
-.PHONY: all single clean fclean re
+.PHONY: all single run test clean fclean re
